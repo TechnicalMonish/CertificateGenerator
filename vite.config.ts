@@ -22,8 +22,8 @@ export default defineConfig({
         ].join('; ')
 
         return html.replace(
-          '<meta name="theme-color" content="#21352a" />',
-          `<meta name="theme-color" content="#21352a" />\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />\n    <meta name="referrer" content="no-referrer" />`,
+          '<meta name="theme-color" content="#182a24" />',
+          `<meta name="theme-color" content="#182a24" />\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />\n    <meta name="referrer" content="no-referrer" />`,
         )
       },
     },

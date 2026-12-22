@@ -48,6 +48,12 @@ export type CertificateFont =
   | 'Libre Baskerville'
   | 'Great Vibes'
   | 'Montserrat Variable'
+  | 'Alex Brush'
+  | 'Bebas Neue'
+  | 'Marcellus'
+  | 'Sacramento'
+  | 'Caveat Variable'
+  | 'Unbounded Variable'
 
 export type TextAlignment = 'left' | 'center' | 'right'
 
@@ -61,6 +67,16 @@ export interface NameStyle {
   maxWidth: number
   alignment: TextAlignment
 }
+
+export interface TextLayer extends NameStyle {
+  id: string
+  label: string
+  content: string
+  kind: 'participant' | 'static'
+  visible: boolean
+}
+
+export type EmailThemeId = 'gallery' | 'midnight' | 'celebration'
 
 export type ExportFormat = 'pdf-zip' | 'png-zip' | 'combined-pdf'
 
@@ -78,6 +94,7 @@ export interface GenerationProgress {
 }
 
 export interface EmailTemplate {
+  themeId: EmailThemeId
   fromName: string
   replyTo: string
   subject: string

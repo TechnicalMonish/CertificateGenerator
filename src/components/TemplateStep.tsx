@@ -19,7 +19,7 @@ export function TemplateStep({ template, loading, error, onFile, onContinue }: T
     return (
       <section className="step-screen template-screen" aria-labelledby="template-title">
         <div className="step-heading">
-          <div><h1 id="template-title">Upload your certificate template</h1><p>Start with the finished design. CertForge adds only the participant name you position next.</p></div>
+          <div><h1 id="template-title">Upload your certificate template</h1><p>Start with the finished design. eCertify adds the participant name and any extra text layers you position next.</p></div>
         </div>
         <div className="template-empty-layout">
           <FileDropzone
@@ -35,7 +35,7 @@ export function TemplateStep({ template, loading, error, onFile, onContinue }: T
             <h2>A clean source makes a clean batch</h2>
             <ul className="requirement-list">
               <li><span><Maximize2 size={18} /></span><div><strong>Use final dimensions</strong><p>Certificates export at the uploaded image’s exact width and height.</p></div></li>
-              <li><span><ImageIcon size={18} /></span><div><strong>Leave room for names</strong><p>Keep a clear horizontal area where the longest participant name can sit.</p></div></li>
+              <li><span><ImageIcon size={18} /></span><div><strong>Leave room for text</strong><p>Keep clear areas for participant names and any extra lines you plan to add.</p></div></li>
               <li><span><LockKeyhole size={18} /></span><div><strong>Your file stays local</strong><p>The image is decoded and rendered inside this browser session.</p></div></li>
             </ul>
             <div className="pixel-specimen" aria-hidden="true">{Array.from({ length: 28 }, (_, index) => <span key={index} />)}</div>

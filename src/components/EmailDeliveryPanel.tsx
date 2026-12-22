@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, CircleAlert, LogOut, Mail, Pause, RefreshCw, Send, Settings2, ShieldCheck } from 'lucide-react'
-import type { EmailDelivery, EmailServiceConfig, EmailTemplate, NameStyle, Participant, TemplateAsset } from '../types'
+import type { EmailDelivery, EmailServiceConfig, EmailTemplate, Participant, TemplateAsset, TextLayer } from '../types'
 import type { AdminController } from '../hooks/useAdminSession'
-import { createEmailAssetGenerator, DEFAULT_EMAIL_TEMPLATE, getEmailServiceConfig, personalize, sendCertificateEmail } from '../lib/email'
+import { createEmailAssetGenerator, DEFAULT_EMAIL_TEMPLATE, EMAIL_THEME_OPTIONS, getEmailServiceConfig, personalize, sendCertificateEmail } from '../lib/email'
 import { formatBytes } from '../lib/format'
 import { AdminLogin } from './AdminLogin'
 import { MosaicMark } from './MosaicMark'
@@ -10,29 +10,29 @@ import { MosaicMark } from './MosaicMark'
 interface EmailDeliveryPanelProps {
   template: TemplateAsset
   participants: Participant[]
-  style: NameStyle
+  layers: TextLayer[]
   admin: AdminController
 }
 
 interface EmailComposerProps {
   template: TemplateAsset
   participants: Participant[]
-  style: NameStyle
+  layers: TextLayer[]
   adminName: string
   onSignOut: () => void
 }
 
 const wait = (milliseconds: number) => new Promise((resolve) => window.setTimeout(resolve, milliseconds))
 
-export function EmailDeliveryPanel({ template, participants, style, admin }: EmailDeliveryPanelProps) {
+export function EmailDeliveryPanel({ template, participants, layers, admin }: EmailDeliveryPanelProps) {
   const { session, error, setSession, signOut } = admin
   if (error) return <div className="email-delivery-panel"><p className="inline-error" role="alert">{error}</p></div>
   if (!session) return <div className="email-delivery-panel"><p className="admin-checking">Checking administrator access…</p></div>
   if (!session.authenticated) return <AdminLogin session={session} onSignedIn={setSession} />
-  return <EmailComposer template={template} participants={participants} style={style} adminName={session.username || 'Administrator'} onSignOut={() => void signOut()} />
+  return <EmailComposer template={template} participants={participants} layers={layers} adminName={session.username || 'Administrator'} onSignOut={() => void signOut()} />
 }
 
-function EmailComposer({ template, participants, style, adminName, onSignOut }: EmailComposerProps) {
+function EmailComposer({ template, participants, layers, adminName, onSignOut }: EmailComposerProps) {
   const [emailTemplate, setEmailTemplate] = useState<EmailTemplate>(DEFAULT_EMAIL_TEMPLATE)
   const [eventName, setEventName] = useState('')
   const [dateLine, setDateLine] = useState('')
@@ -82,7 +82,7 @@ function EmailComposer({ template, participants, style, adminName, onSignOut }: 
     setGlobalError('')
 
     try {
-      const createAssets = await createEmailAssetGenerator(template, style)
+      const createAssets = await createEmailAssetGenerator(template, layers)
       for (const target of targets) {
         if (controller.signal.aborted) break
         updateDelivery(target.participant.rowNumber, { status: 'sending', error: undefined })
@@ -125,6 +125,20 @@ function EmailComposer({ template, participants, style, adminName, onSignOut }: 
         <div><strong>{serviceConfig?.previewMode ? 'Local email simulation' : configured ? 'Email service ready' : 'Email sender setup required'}</strong><p>{serviceConfig ? `${serviceConfig.fromEmail || 'No sender configured'} · ${serviceConfig.region}` : configError || 'Checking the email service…'}</p></div>
       </div>
 
+      <fieldset className="email-theme-picker">
+        <legend>Email design</legend>
+        <div>
+          {EMAIL_THEME_OPTIONS.map((theme) => (
+            <label className={emailTemplate.themeId === theme.id ? 'email-theme-card email-theme-card--active' : 'email-theme-card'} key={theme.id}>
+              <input type="radio" name="email-theme" value={theme.id} checked={emailTemplate.themeId === theme.id} onChange={() => changeTemplate('themeId', theme.id)} />
+              <span className={`email-theme-card__art email-theme-card__art--${theme.id}`} aria-hidden="true">{theme.colors.map((color) => <i style={{ background: color }} key={color} />)}</span>
+              <strong>{theme.label}</strong>
+              <small>{theme.description}</small>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <div className="email-editor">
         <div className="control-pair">
           <label className="field field--compact"><span>Sender display name</span><input className="builder-input" maxLength={80} value={emailTemplate.fromName} onChange={(event) => changeTemplate('fromName', event.target.value)} /></label>
@@ -142,7 +156,7 @@ function EmailComposer({ template, participants, style, adminName, onSignOut }: 
       </div>
 
       {firstParticipant && (
-        <div className="email-copy-preview">
+        <div className={`email-copy-preview email-copy-preview--${emailTemplate.themeId}`}>
           <small>Preview for {firstParticipant.email}</small>
           <strong>{personalize(emailTemplate.subject, firstParticipant, eventLabel, dateLine)}</strong>
           <h3>{personalize(emailTemplate.heading, firstParticipant, eventLabel, dateLine)}</h3>

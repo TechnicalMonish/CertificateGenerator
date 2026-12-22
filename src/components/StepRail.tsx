@@ -11,8 +11,8 @@ interface StepRailProps {
 const steps: readonly { id: WorkflowStep; label: string; detail: string }[] = [
   { id: 'template', label: 'Template', detail: 'PNG or JPG' },
   { id: 'roster', label: 'Attendees', detail: 'Excel names' },
-  { id: 'design', label: 'Place name', detail: 'Style and preview' },
-  { id: 'export', label: 'Generate', detail: 'Check and download' },
+  { id: 'design', label: 'Text layers', detail: 'Compose and proof' },
+  { id: 'export', label: 'Deliver', detail: 'Download or email' },
 ]
 
 export function StepRail({ current, templateReady, rosterReady, onSelect }: StepRailProps) {

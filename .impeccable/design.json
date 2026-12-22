@@ -1,138 +1,51 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T01:50:22Z",
-  "title": "Design System: CertForge",
+  "generatedAt": "2026-12-22T18:12:00Z",
+  "title": "Design System: eCertify",
   "extensions": {
     "colorMeta": {
-      "forest": {
-        "role": "primary",
-        "displayName": "Workshop Forest",
-        "canonical": "#21352a",
-        "tonalRamp": ["#0d1711", "#15241b", "#21352a", "#30483b", "#52695a", "#7f9184", "#b8c3ba", "#eef1ee"]
-      },
-      "sand": {
-        "role": "neutral",
-        "displayName": "Warm Sand",
-        "canonical": "#f4e8c1",
-        "tonalRamp": ["#282116", "#4b402c", "#786a4d", "#a99a75", "#d9cfae", "#f4e8c1", "#fff3d2", "#fffaf0"]
-      },
-      "terracotta-dark": {
-        "role": "action",
-        "displayName": "Fired Persimmon",
-        "canonical": "#b74324",
-        "tonalRamp": ["#34100a", "#5a1c10", "#812d19", "#b74324", "#d56d50", "#e99b84", "#f5c8b9", "#fff0ea"]
-      },
-      "marigold": {
-        "role": "progress",
-        "displayName": "Victory Marigold",
-        "canonical": "#f1b83b",
-        "tonalRamp": ["#312200", "#594000", "#8a6506", "#bd8b16", "#f1b83b", "#f8d47c", "#fce8b2", "#fff8e4"]
-      }
+      "forest-ink": { "role": "primary", "displayName": "Forest Ink", "canonical": "#182a24", "tonalRamp": ["#09110e", "#101d18", "#182a24", "#2f4c40", "#557063", "#82978c", "#bbc6c0", "#eff2f0"] },
+      "bone-paper": { "role": "neutral", "displayName": "Bone Paper", "canonical": "#f6f0e2", "tonalRamp": ["#2a2419", "#514733", "#7c6f53", "#a99d80", "#d8ccb1", "#e6dcc4", "#f6f0e2", "#fff9ed"] },
+      "coral-action": { "role": "action", "displayName": "Coral Action", "canonical": "#b93b2c", "tonalRamp": ["#35100c", "#601c14", "#8d2b20", "#b93b2c", "#e5573f", "#ee8a77", "#f6c1b5", "#fff0ec"] },
+      "butter-active": { "role": "progress", "displayName": "Butter Active", "canonical": "#f1c75b", "tonalRamp": ["#302600", "#594600", "#896c10", "#ba962e", "#f1c75b", "#f6da8e", "#fae9b9", "#fff9e5"] },
+      "sage-plane": { "role": "support", "displayName": "Sage Plane", "canonical": "#81a88c", "tonalRamp": ["#112018", "#203a2b", "#365b44", "#568065", "#81a88c", "#a7c1ae", "#cfddd2", "#f0f5f1"] }
     },
     "typographyMeta": {
-      "display": { "displayName": "Pixel Display", "purpose": "Identity and major workflow headings only." },
-      "headline": { "displayName": "Pixel Headline", "purpose": "Panel outcomes and completion states." },
-      "body": { "displayName": "Operational Body", "purpose": "Instructions, forms, tables, and guidance." },
+      "display": { "displayName": "Layered Display", "purpose": "Product identity and workflow headlines only." },
+      "body": { "displayName": "Operational Body", "purpose": "Forms, lists, instructions, and status." },
       "label": { "displayName": "Control Label", "purpose": "Compact field names and metadata." }
     },
     "shadows": [
-      { "name": "ambient-panel", "value": "0 12px 28px rgba(44, 35, 24, 0.16)", "purpose": "Separate panels from the grout-sand page field." },
-      { "name": "dominant-stage", "value": "0 22px 52px rgba(17, 27, 21, 0.28)", "purpose": "Lift the certificate stage and other dominant work surfaces." },
-      { "name": "certificate-sheet", "value": "0 20px 44px rgba(9, 17, 12, 0.48)", "purpose": "Separate the uploaded certificate from the forest editing canvas." }
+      { "name": "ambient-panel", "value": "0 12px 28px rgba(44, 35, 24, 0.16)", "purpose": "Separate paper panels from the ground." },
+      { "name": "dominant-stage", "value": "0 22px 52px rgba(17, 27, 21, 0.28)", "purpose": "Lift the certificate canvas." }
     ],
     "motion": [
-      { "name": "tile-assemble", "value": "360ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Assemble mosaic cells for completion and progress." },
-      { "name": "control-state", "value": "160ms ease-out", "purpose": "Color, border, and shadow feedback on interactive controls." }
+      { "name": "registration-snap", "value": "380ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Align registration dots when a workflow stage completes." },
+      { "name": "control-state", "value": "180ms ease-out", "purpose": "Color and border feedback on controls." }
     ],
     "breakpoints": [
       { "name": "compact-mobile", "value": "560px" },
       { "name": "single-column", "value": "820px" },
       { "name": "workbench-wrap", "value": "1050px" },
-      { "name": "header-compact", "value": "1220px" }
+      { "name": "rail-narrow", "value": "1220px" }
     ]
   },
   "components": [
-    {
-      "name": "Primary Button",
-      "kind": "button",
-      "refersTo": "button-primary",
-      "description": "The current stage action and generation control.",
-      "html": "<button class=\"ds-button-primary\">GENERATE CERTIFICATES</button>",
-      "css": ".ds-button-primary { min-height: 43px; padding: 10px 17px; border: 1px solid transparent; border-radius: 3px; background: #b74324; color: #fff; font: 750 16px/1.1 'Manrope Variable', sans-serif; box-shadow: 0 7px 18px rgba(102,37,22,.24); } .ds-button-primary:hover { background: #96351d; } .ds-button-primary:focus-visible { outline: 3px solid #c74e2a; outline-offset: 3px; } .ds-button-primary:disabled { opacity: .55; }"
-    },
-    {
-      "name": "Secondary Button",
-      "kind": "button",
-      "description": "A reversible or supporting action.",
-      "html": "<button class=\"ds-button-secondary\">ADJUST PLACEMENT</button>",
-      "css": ".ds-button-secondary { min-height: 43px; padding: 10px 17px; border: 1px solid #21352a; border-radius: 3px; background: #fff8df; color: #21352a; font: 750 16px/1.1 'Manrope Variable', sans-serif; } .ds-button-secondary:hover { background: #eadcae; } .ds-button-secondary:focus-visible { outline: 3px solid #c74e2a; outline-offset: 3px; }"
-    },
-    {
-      "name": "Input Field",
-      "kind": "input",
-      "refersTo": "input",
-      "description": "A standard field for sign-in and certificate settings.",
-      "html": "<label class=\"ds-field\"><span>EMAIL ADDRESS</span><input type=\"email\"></label>",
-      "css": ".ds-field { display: grid; gap: 8px; color: #1f1b18; font: 800 12px/1.1 'Manrope Variable', sans-serif; letter-spacing: .035em; } .ds-field input { height: 43px; padding: 0 11px; border: 1px solid #7d725b; border-radius: 2px; background: #fff8df; color: #1f1b18; font: 400 16px/1.4 'Manrope Variable', sans-serif; } .ds-field input:focus { outline: 0; border-color: #21352a; box-shadow: 0 0 0 2px #f1b83b; }"
-    },
-    {
-      "name": "Workflow Step",
-      "kind": "nav",
-      "description": "One stage in the four-stage certificate workflow.",
-      "html": "<button class=\"ds-step ds-step-active\"><span class=\"ds-step-index\">3</span><span><strong>PLACE NAME</strong><small>Style and preview</small></span></button>",
-      "css": ".ds-step { min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 9px 13px; border: 1px solid transparent; background: transparent; color: #625b4d; text-align: left; } .ds-step-index { width: 34px; height: 34px; display: grid; place-items: center; background: #d5c89f; font: 850 14px 'Manrope Variable', sans-serif; } .ds-step strong, .ds-step small { display: block; } .ds-step-active { border-color: #21352a; background: #f1b83b; color: #21352a; } .ds-step-active .ds-step-index { background: #b74324; color: #fff; }"
-    },
-    {
-      "name": "Mosaic Mark",
-      "kind": "custom",
-      "description": "The 3×3 identity and completion signal.",
-      "html": "<span class=\"ds-mosaic\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>",
-      "css": ".ds-mosaic { width: 34px; height: 34px; display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; } .ds-mosaic i { background: #f1b83b; animation: ds-tile 360ms cubic-bezier(.16,1,.3,1) both; } .ds-mosaic i:nth-child(2), .ds-mosaic i:nth-child(4), .ds-mosaic i:nth-child(9) { background: #c74e2a; } @keyframes ds-tile { from { opacity: 0; transform: translateY(8px) scale(.72); } to { opacity: 1; transform: none; } }"
-    },
-    {
-      "name": "Workbench Panel",
-      "kind": "card",
-      "refersTo": "panel",
-      "description": "A flat operational region for source files or controls.",
-      "html": "<section class=\"ds-panel\"><h2>NAME STYLE</h2><p>Place only the controls for this task here.</p></section>",
-      "css": ".ds-panel { padding: 22px; border: 1px solid #a89c7e; border-radius: 0; background: #f4e8c1; color: #1f1b18; box-shadow: 0 12px 28px rgba(44,35,24,.16); } .ds-panel h2 { margin: 0 0 14px; color: #21352a; font: 650 22px/1.04 'Pixelify Sans Variable', sans-serif; } .ds-panel p { margin: 0; color: #625b4d; font: 400 16px/1.6 'Manrope Variable', sans-serif; }"
-    },
-    {
-      "name": "Status Notice",
-      "kind": "custom",
-      "description": "One transient success, error, or informational message.",
-      "html": "<div class=\"ds-notice ds-notice-success\" role=\"status\">TEMPLATE READY. EXACT DIMENSIONS WILL BE USED.</div>",
-      "css": ".ds-notice { min-height: 55px; padding: 11px 14px; border: 1px solid #21352a; background: #fff8df; color: #21352a; font: 400 12px/1.45 'Manrope Variable', sans-serif; box-shadow: 0 12px 28px rgba(44,35,24,.16); } .ds-notice-success { border-color: #27633f; }"
-    }
+    { "name": "Primary Button", "kind": "button", "refersTo": "button-primary", "description": "The current stage action.", "html": "<button class=\"ds-primary\">GENERATE CERTIFICATES</button>", "css": ".ds-primary{min-height:43px;padding:10px 17px;border:1px solid transparent;border-radius:3px;background:#b93b2c;color:#fff;font:800 16px/1.1 'Manrope Variable',sans-serif;box-shadow:0 7px 18px rgba(102,37,22,.24)}.ds-primary:hover{background:#962f23}.ds-primary:focus-visible{outline:3px solid #e5573f;outline-offset:3px}" },
+    { "name": "Text Layer Row", "kind": "custom", "description": "A numbered selectable certificate text layer.", "html": "<div class=\"ds-layer ds-layer-active\"><span>03</span><strong>Event title</strong><button>VISIBLE</button></div>", "css": ".ds-layer{display:grid;grid-template-columns:30px 1fr 40px;align-items:center;border:1px solid #a99d80;padding:8px;background:#fff9ed;color:#182a24}.ds-layer-active{background:#f1c75b;border-color:#182a24}.ds-layer span{font:600 10px 'Manrope Variable',sans-serif}.ds-layer strong{font:800 12px 'Manrope Variable',sans-serif}.ds-layer button{border:0;background:transparent;font-size:9px}" },
+    { "name": "Email Design Choice", "kind": "custom", "description": "One of three selectable email themes.", "html": "<label class=\"ds-theme\"><span></span><strong>Midnight Laurels</strong><small>Deep forest and warm gold.</small></label>", "css": ".ds-theme{display:grid;gap:5px;border:1px solid #a99d80;padding:7px;background:#fff9ed}.ds-theme span{height:46px;background:#182a24;border:2px solid #f1c75b}.ds-theme strong{font:800 11px 'Manrope Variable',sans-serif}.ds-theme small{color:#615b4e;font:400 9px/1.35 'Manrope Variable',sans-serif}" },
+    { "name": "Creator Footer", "kind": "custom", "description": "Permanent creator credit and LinkedIn link.", "html": "<footer class=\"ds-footer\"><span>Created by <strong>Technical Monish</strong></span><a>linkedin.com/in/technicalmonish</a></footer>", "css": ".ds-footer{min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#182a24;color:#f6f0e2;font:400 11px 'Manrope Variable',sans-serif}.ds-footer a{color:#f1c75b;font-weight:800}" }
   ],
   "narrative": {
-    "northStar": "The Mosaic Victory Desk",
-    "overview": "CertForge treats certificate production as a precise workshop with one measured moment of celebration. Warm matte fields and forest structure keep the workspace calm, while hand-set pixel lettering and a small assembling mosaic make completion memorable. The interface must remain an operational web product before it reads as a game.\n\nThe system rejects dark neon arcade styling, purple-blue AI gradients, generic gray SaaS shells, and decorative game chrome. Pixel character belongs in display text and completion feedback; body copy, forms, navigation, and editing controls stay familiar and direct.",
-    "keyCharacteristics": [
-      "Warm sand work surfaces framed by a dark forest shell.",
-      "Persimmon actions and marigold progress with semantic success and error colors.",
-      "Pixel display lettering paired with a highly readable humanist body face.",
-      "Square tile geometry, thin structural borders, restrained radii, and ambient depth.",
-      "One assembling-tile motion grammar for progress and completion."
-    ],
+    "northStar": "The Paper Layers Studio",
+    "overview": "eCertify feels like a working room where cut papers, type specimens, and proof sheets are assembled with exact registration. Bone paper provides the calm working field; forest ink supplies structure; coral, butter yellow, and sage identify action, progress, and supporting planes. The app must remain a familiar production tool before its print-studio character appears.\n\nThe system rejects purple-blue AI gradients, neon glow, glass interfaces, generic gray SaaS panels, and decorative game chrome. Expressive material belongs in layered page planes, registration marks, and completion feedback. Standard controls stay direct and legible.",
+    "keyCharacteristics": ["Bone-paper work fields framed by deep forest ink.", "Coral action, butter-yellow active state, and sage supporting planes.", "Monumental Unbounded display lettering paired with compact Manrope controls.", "Layered rectangular planes, linen-like rules, registration dots, and restrained ambient depth.", "One registration-snap motion grammar for completed workflow stages."],
     "rules": [
-      { "name": "The Celebration Has Boundaries Rule", "body": "Marigold and mosaic cells mark active, completed, or successful moments; they never become ambient decoration across every control.", "section": "colors" },
-      { "name": "The No Neon Rule", "body": "Never introduce purple, cyan, electric-blue glow, or dark backgrounds with luminous edges; use the mineral palette at full opacity.", "section": "colors" },
-      { "name": "The Canvas Leads Rule", "body": "In editing and export states, the real certificate remains the largest region; setup and styling controls support it rather than competing with it.", "section": "layout" }
+      { "name": "The One Active Plate Rule", "body": "Only the current workflow stage, selected text layer, or selected email design receives butter yellow; never scatter it as decoration.", "section": "colors" },
+      { "name": "The Registration Rule", "body": "Completed stages may snap colored registration dots into alignment. No unrelated element may reuse that motion.", "section": "colors" },
+      { "name": "The Artifact Leads Rule", "body": "In editing and delivery states, the real certificate remains the largest visual region. Layer and email controls support it rather than competing with it.", "section": "layout" }
     ],
-    "dos": [
-      "Do keep the certificate or upload task visually dominant in every workflow state.",
-      "Do use forest text on marigold and white text on fired persimmon to preserve contrast.",
-      "Do use Pixelify Sans only for identity, primary headings, and compact status moments.",
-      "Do keep attendee data, template processing, and generation language explicit and factual.",
-      "Do use the assembling mosaic for real progress or completion."
-    ],
-    "donts": [
-      "Don't add purple, cyan, neon glow, decorative gradients, glass panels, or generic AI imagery.",
-      "Don't turn every field into a tile, badge, or game reward; operational controls must stay standard.",
-      "Don't use hard offset shadows, pill-shaped controls, emoji, or Unicode glyphs as icons.",
-      "Don't place pixel typography in paragraphs, spreadsheet rows, or dense form copy.",
-      "Don't add decorative mosaic cells where no status, identity, or completion meaning exists."
-    ]
+    "dos": ["Do keep uploaded artwork visually dominant.", "Do use the layered palette for real hierarchy, state, and workflow progress.", "Do reserve Unbounded for headings and product identity.", "Do let certificate layers use the full ten-font library.", "Do keep the creator footer present across every workflow state."],
+    "donts": ["Don't add purple, cyan, neon glow, gradient text, glass panels, or generic AI imagery.", "Don't turn standard fields into novelty paper shapes.", "Don't apply registration motion to ordinary hover states.", "Don't let controls cover the uploaded certificate artwork.", "Don't use hard offset shadows, pill buttons, emoji, or Unicode glyphs as icons."]
   }
 }

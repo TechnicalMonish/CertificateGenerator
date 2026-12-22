@@ -1,6 +1,6 @@
-# Self-host CertForge
+# Self-host eCertify
 
-CertForge is free and open source. Anyone can open the site, upload a template, map an Excel list, and generate and download as many certificates as they like. Nothing is uploaded: files stay in the browser.
+eCertify is free and open source. Anyone can open the site, upload a template, map an Excel list, and generate and download as many certificates as they like. Nothing is uploaded: files stay in the browser.
 
 One feature is restricted: **emailing certificates to participants**. It uses your Amazon SES account, so it sits behind a single administrator login (an admin name and a password). Every operator deploys their own copy, so email costs are billed to their own AWS account.
 
@@ -29,7 +29,7 @@ aws sts get-caller-identity
 npm run admin:setup
 ```
 
-The script asks for the admin name and a password of at least 14 characters. Typing is hidden and the password is not saved anywhere. It writes a salted scrypt hash and a random session secret to `.certforge/admin.env` (owner-only, ignored by git).
+The script asks for the admin name and a password of at least 14 characters. Typing is hidden and the password is not saved anywhere. It writes a salted scrypt hash and a random session secret to `.ecertify/admin.env` (owner-only, ignored by git).
 
 ## 3. Create the runtime role
 
@@ -39,13 +39,13 @@ The role covers build and runtime logging, cache invalidation, and the SES send 
 npm run prepare:aws -- --env=preview
 ```
 
-Review the files in `.certforge/iam/`. Then run the first two commands it prints (create the role, attach the policy). Hold the third command (`env edit`) for step 4. Creating a role is a permission change, so do it only after reading the policy.
+Review the files in `.ecertify/iam/`. Then run the first two commands it prints (create the role, attach the policy). Hold the third command (`env edit`) for step 4. Creating a role is a permission change, so do it only after reading the policy.
 
 ## 4. Create the Amplify app
 
 ```bash
-aws amplifygen3 app get --app certforge
-aws amplifygen3 create --name certforge --role-permissions-mode full
+aws amplifygen3 app get --app ecertify
+aws amplifygen3 create --name ecertify --role-permissions-mode full
 ```
 
 Run the `aws amplifygen3 env edit ... --role-arn ...` command from step 3. This switches the environment to your narrow role instead of the default broad one.
@@ -55,8 +55,8 @@ Run the `aws amplifygen3 env edit ... --role-arn ...` command from step 3. This 
 SES cannot send from an unverified address, so each operator verifies their own:
 
 ```bash
-export CERTFORGE_FROM_EMAIL='certificates@your-domain.example'
-aws sesv2 create-email-identity --email-identity "$CERTFORGE_FROM_EMAIL" --region us-east-1
+export ECERTIFY_FROM_EMAIL='certificates@your-domain.example'
+aws sesv2 create-email-identity --email-identity "$ECERTIFY_FROM_EMAIL" --region us-east-1
 ```
 
 Open the verification email SES sends (or publish the DKIM DNS records for a domain). New SES accounts start in the sandbox, where recipients must also be verified. Request SES production access before emailing the public.
@@ -64,11 +64,11 @@ Open the verification email SES sends (or publish the DKIM DNS records for a dom
 ## 6. Set the runtime variables
 
 ```bash
-aws amplifygen3 var upload .certforge/admin.env \
-  --secrets CERTFORGE_ADMIN_PASSWORD_HASH,CERTFORGE_SESSION_SECRET -e preview
-rm .certforge/admin.env
-aws amplifygen3 var set CERTFORGE_SES_REGION us-east-1 -e preview
-aws amplifygen3 var set CERTFORGE_FROM_EMAIL "$CERTFORGE_FROM_EMAIL" -e preview
+aws amplifygen3 var upload .ecertify/admin.env \
+  --secrets ECERTIFY_ADMIN_PASSWORD_HASH,ECERTIFY_SESSION_SECRET -e preview
+rm .ecertify/admin.env
+aws amplifygen3 var set ECERTIFY_SES_REGION us-east-1 -e preview
+aws amplifygen3 var set ECERTIFY_FROM_EMAIL "$ECERTIFY_FROM_EMAIL" -e preview
 ```
 
 ## 7. Validate and deploy
@@ -99,4 +99,4 @@ Production repeats steps 3 to 7 with `--env=production` and `-e production`. Dep
 npm run dev
 ```
 
-Email is simulated locally. The preview admin login is `admin` / `preview-admin`. It exists only when the dev server sets `CERTFORGE_EMAIL_MODE=preview` outside production.
+Email is simulated locally. The preview admin login is `admin` / `preview-admin`. It exists only when the dev server sets `ECERTIFY_EMAIL_MODE=preview` outside production.

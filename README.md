@@ -1,6 +1,6 @@
 <div align="center">
 
-# CertForge
+# eCertify
 
 **Free, open-source batch certificate generator.**
 Upload a template, upload an Excel list, place the name once, and download as many certificates as you need.
@@ -11,7 +11,7 @@ Optionally email every participant their certificate from your own mail account.
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-21352a)
 ![Hosting](https://img.shields.io/badge/Hosting-AWS%20Amplify%20Gen%203-e0a526)
 
-[Live site](https://certforge.amplify.app) · [Quick start](#quick-start) · [How to use the website](#how-to-use-the-website) · [Deploy your own](#deploy-your-own-copy-on-aws-amplify) · [Short link ideas](#shorten-the-website-link)
+[Live site](https://ecertify.amplify.app) · [Quick start](#quick-start) · [How to use the website](#how-to-use-the-website) · [Deploy your own](#deploy-your-own-copy-on-aws-amplify) · [Short link ideas](#shorten-the-website-link)
 
 </div>
 
@@ -43,12 +43,12 @@ Optionally email every participant their certificate from your own mail account.
 
 ## What it does
 
-Event organizers, teachers, and communities often need hundreds of personalized certificates. Doing that by hand in a design tool takes hours. CertForge turns it into four steps:
+Event organizers, teachers, and communities often need hundreds of personalized certificates. Doing that by hand in a design tool takes hours. eCertify turns it into four steps:
 
 1. **Template**: upload your finished PNG or JPG certificate design.
 2. **Attendees**: upload an Excel workbook and pick the name column (and an optional email column).
-3. **Place name**: drag the name onto the certificate, style it, and check real attendees.
-4. **Generate**: download everything as PDFs or images, or (admin only) email each participant.
+3. **Text layers**: place the participant name, add optional extra lines, choose typefaces, and proof real attendees.
+4. **Deliver**: download everything as PDFs or images, or (admin only) choose an email design and send each participant.
 
 There is **no account, no limit on batches, and no upload** for the free features. Everything is rendered in your browser.
 
@@ -58,18 +58,22 @@ There is **no account, no limit on batches, and no upload** for the free feature
 
 - Upload your own **PNG or JPG** certificate template, at its exact final size
 - Read **Excel `.xlsx`** workbooks, choose the sheet, the **name column**, and an optional **email column**
-- **Drag or use arrow keys** to place one name field directly on the real certificate
-- Four certificate typefaces with size, weight, color, alignment, and width controls
+- **Drag or use arrow keys** to place the dynamic participant name directly on the real certificate
+- Add, duplicate, hide, rename, style, move, or remove up to **12 text layers**
+- **Ten certificate typefaces**: Cinzel, Libre Baskerville, Great Vibes, Montserrat, Alex Brush, Bebas Neue, Marcellus, Sacramento, Caveat, and Unbounded
+- Independent size, weight, color, alignment, and maximum-width controls for every layer
 - **Automatic fitting**: long names shrink to stay inside the chosen width
 - Preview any participant, search names, and jump to the longest name to check it
 - Download as **individual PDFs (ZIP)**, **PNG images (ZIP)**, or **one combined PDF**
 - Duplicate names get numbered file names, so nothing is overwritten
 - Progress with cancel, responsive layout, keyboard and screen-reader friendly controls
+- Creator footer linking to **Technical Monish** on LinkedIn
 
 **For the administrator only**
 
 - Single **admin name and password** login
 - **Email each participant** their own certificate: inline image in the email body plus the PDF attached
+- Choose from **three creative email designs**: Gallery Frame, Midnight Laurels, and Paper Celebration
 - Custom subject, heading, message, sender display name, and reply-to
 - Placeholders: `{{name}}`, `{{email}}`, `{{event}}`, `{{date}}`
 - Confirmation before sending, per-participant **sent / failed / skipped** status, retry for failures
@@ -83,14 +87,17 @@ Drop a PNG or JPG (at least 640 × 400 px, up to 20 MB). Use the final size you 
 
 ### 2. Add participants
 
-Drop your `.xlsx` file. CertForge picks the sheet, the name column, and the email column automatically when it recognizes the headers, and you can change any of them. The preview table shows each name next to its email and whether it can be emailed.
+Drop your `.xlsx` file. eCertify picks the sheet, the name column, and the email column automatically when it recognizes the headers, and you can change any of them. The preview table shows each name next to its email and whether it can be emailed.
 
-### 3. Place the name
+### 3. Compose text layers
 
-- **Drag** the highlighted name on the certificate, or focus it and use the **arrow keys** (hold Shift for 10 px steps).
-- A guide line appears when the name is horizontally centered.
-- Pick the typeface, size, weight, color, alignment, and **maximum width**.
-- Use the arrows or the list to preview different participants. The **Longest name** link jumps to the hardest case.
+- **Drag** the selected layer on the certificate, or focus it and use the **arrow keys** (hold Shift for 10 px steps).
+- The first layer contains `{{name}}` and changes for every participant.
+- Press **+** to add static text such as an event title, date, award name, signature line, or custom message. Add up to 12 layers.
+- Rename, duplicate, hide, reset, or delete static layers independently.
+- Choose from ten typefaces, then set each layer's size, weight, color, alignment, and **maximum width**.
+- A guide line appears when the selected layer is horizontally centered.
+- Use the participant list to proof real rows; **Longest name** jumps to the hardest case.
 
 ### 4. Deliver
 
@@ -118,8 +125,8 @@ Emailing is the only restricted feature, because it uses the site owner's mail a
 
 1. Click **Admin login** in the top-right corner of the site and sign in with the admin name and password. (You can also sign in later, from **Generate → Email participants · admin**.)
 2. Finish the workflow up to **Generate**, then open **Email participants · admin**.
-3. Fill in the sender display name, optional reply-to, event name, date, subject, heading, and message. Use placeholders such as `Your {{event}} certificate, {{name}}`.
-4. Check the live preview, then press **Review and send**, and confirm.
+3. Choose **Gallery Frame**, **Midnight Laurels**, or **Paper Celebration**, then fill in the sender display name, optional reply-to, event name, date, subject, heading, and message. Use placeholders such as `Your {{event}} certificate, {{name}}`.
+4. Check the live themed preview, then press **Review and send**, and confirm.
 5. Watch each row move to **sent**. Retry any **failed** rows. Rows without a valid email are **skipped**.
 
 Each email contains the personalized certificate as an inline image under your message, plus the PDF as an attachment. Emails are sent one at a time, about one per second, to respect SES limits.
@@ -171,7 +178,7 @@ npm run dev
 | Website | http://localhost:5173 |
 | API | http://127.0.0.1:8787 |
 
-Locally, **email is simulated** and nothing leaves your machine. The local admin login is `admin` / `preview-admin`. That login exists only when `CERTFORGE_EMAIL_MODE=preview` outside production.
+Locally, **email is simulated** and nothing leaves your machine. The local admin login is `admin` / `preview-admin`. That login exists only when `ECERTIFY_EMAIL_MODE=preview` outside production.
 
 ## Deploy your own copy on AWS Amplify
 
@@ -207,14 +214,14 @@ npm run build:amplify           # packages frontend + API into .amplify/
 ### 5. Create the app and deploy the public site
 
 ```bash
-aws amplifygen3 app get --app certforge   # should say "not found" on a fresh account
-aws amplifygen3 create --name certforge --yes
+aws amplifygen3 app get --app ecertify   # should say "not found" on a fresh account
+aws amplifygen3 create --name ecertify --yes
 aws amplifygen3 deploy                    # deploys the "preview" environment
 ```
 
 When it finishes, the CLI prints a `Visit:` URL. **The website is now live** with all free features. Emailing stays off until step 6.
 
-> Change the app name in `amplify.jsonc` (and the commands above) if `certforge` is already taken in your account.
+> Change the app name in `amplify.jsonc` (and the commands above) if `ecertify` is already taken in your account.
 
 ### 6. Set up email (optional, admin only)
 
@@ -226,7 +233,7 @@ Skip this if you only need free generation and downloads.
 npm run admin:setup
 ```
 
-It asks for an **admin name** and a **password of at least 14 characters** (typing is hidden). It saves a salted hash and a random session secret to `.certforge/admin.env`. Your password itself is never stored.
+It asks for an **admin name** and a **password of at least 14 characters** (typing is hidden). It saves a salted hash and a random session secret to `.ecertify/admin.env`. Your password itself is never stored.
 
 **b. Create a narrow runtime role for SES**
 
@@ -234,7 +241,7 @@ It asks for an **admin name** and a **password of at least 14 characters** (typi
 npm run prepare:aws -- --env=preview
 ```
 
-This writes and validates policy files in `.certforge/iam/` and prints three commands. It does not change AWS by itself. Read the policy, then run the first two printed commands (create the role, attach the policy) and finally the third (`aws amplifygen3 env edit ... --role-permissions-mode full --role-arn ...`).
+This writes and validates policy files in `.ecertify/iam/` and prints three commands. It does not change AWS by itself. Read the policy, then run the first two printed commands (create the role, attach the policy) and finally the third (`aws amplifygen3 env edit ... --role-permissions-mode full --role-arn ...`).
 
 > The default Amplify role cannot call SES. Using your own narrow role keeps the runtime limited to logging, cache invalidation, and sending email.
 
@@ -249,11 +256,11 @@ Open the verification email SES sends you (or publish the DKIM records for a dom
 **d. Upload the settings and redeploy**
 
 ```bash
-aws amplifygen3 var upload .certforge/admin.env \
-  --secrets CERTFORGE_ADMIN_PASSWORD_HASH,CERTFORGE_SESSION_SECRET -e preview
-rm .certforge/admin.env
-aws amplifygen3 var set CERTFORGE_FROM_EMAIL you@your-domain.example -e preview
-aws amplifygen3 var set CERTFORGE_SES_REGION us-east-1 -e preview
+aws amplifygen3 var upload .ecertify/admin.env \
+  --secrets ECERTIFY_ADMIN_PASSWORD_HASH,ECERTIFY_SESSION_SECRET -e preview
+rm .ecertify/admin.env
+aws amplifygen3 var set ECERTIFY_FROM_EMAIL you@your-domain.example -e preview
+aws amplifygen3 var set ECERTIFY_SES_REGION us-east-1 -e preview
 aws amplifygen3 deploy
 ```
 
@@ -283,14 +290,14 @@ Optional: connect a GitHub repo so pushes deploy automatically with `aws amplify
 
 ## Shorten the website link
 
-Amplify gives long default addresses, for example `https://preview-lpft--certforge.amplify.app` for a preview environment. Here are the options, best first.
+Amplify gives long default addresses, for example `https://preview-lpft--ecertify.amplify.app` for a preview environment. Here are the options, best first.
 
 | Idea | Result | Cost | How |
 | --- | --- | --- | --- |
-| **Use the production URL** | A short address such as `https://certforge.amplify.app` (no `preview-xxxx--` prefix; use the exact `Visit:` URL the CLI prints) | Free | `aws amplifygen3 deploy -e production`, then use the printed `Visit:` URL |
-| **Custom domain** | `https://certs.yourname.com` or `https://certforge.app` | Domain registration (about $10–15 per year) | `aws amplifygen3 domain add certs.yourname.com -e production`, then add the DNS records it prints, then `aws amplifygen3 domain verify certs.yourname.com --watch --timeout 10m` |
-| **Free subdomain for open-source projects** | `certforge.is-a.dev` or similar | Free | Request a subdomain from a free developer-subdomain service, then add it as a custom domain with `--dns-type manual` |
-| **Link shortener for sharing** | `bit.ly/certforge` | Free tier | Paste your production or custom-domain URL into Bitly, TinyURL, or Short.io. Use Short.io to put the short link on your own domain |
+| **Use the production URL** | A short address such as `https://ecertify.amplify.app` (no `preview-xxxx--` prefix; use the exact `Visit:` URL the CLI prints) | Free | `aws amplifygen3 deploy -e production`, then use the printed `Visit:` URL |
+| **Custom domain** | `https://certs.yourname.com` or `https://ecertify.app` | Domain registration (about $10–15 per year) | `aws amplifygen3 domain add certs.yourname.com -e production`, then add the DNS records it prints, then `aws amplifygen3 domain verify certs.yourname.com --watch --timeout 10m` |
+| **Free subdomain for open-source projects** | `ecertify.is-a.dev` or similar | Free | Request a subdomain from a free developer-subdomain service, then add it as a custom domain with `--dns-type manual` |
+| **Link shortener for sharing** | `bit.ly/ecertify` | Free tier | Paste your production or custom-domain URL into Bitly, TinyURL, or Short.io. Use Short.io to put the short link on your own domain |
 | **QR code on posters and slides** | Scan to open | Free | Generate a QR code of the final URL and print it on the event material |
 
 **Recommended path:** deploy to production for the free short `amplify.app` address now, and add a custom domain later if you want a branded name. Put a link shortener on top only for chat messages and slides. Always shorten the production URL, never the temporary preview one.
@@ -301,12 +308,12 @@ All settings are Amplify runtime variables (or normal environment variables when
 
 | Variable | Required for | Description |
 | --- | --- | --- |
-| `CERTFORGE_ADMIN_USERNAME` | Email | Admin name |
-| `CERTFORGE_ADMIN_PASSWORD_HASH` | Email | Salted scrypt hash from `npm run admin:setup` (keep secret) |
-| `CERTFORGE_SESSION_SECRET` | Email | Random secret, at least 32 characters, that signs admin sessions (keep secret) |
-| `CERTFORGE_FROM_EMAIL` | Email | SES-verified sender address |
-| `CERTFORGE_SES_REGION` | Email | SES Region, default `us-east-1` |
-| `CERTFORGE_EMAIL_MODE` | Local dev only | `preview` simulates email and enables the local admin login. Ignored when `NODE_ENV=production` |
+| `ECERTIFY_ADMIN_USERNAME` | Email | Admin name |
+| `ECERTIFY_ADMIN_PASSWORD_HASH` | Email | Salted scrypt hash from `npm run admin:setup` (keep secret) |
+| `ECERTIFY_SESSION_SECRET` | Email | Random secret, at least 32 characters, that signs admin sessions (keep secret) |
+| `ECERTIFY_FROM_EMAIL` | Email | SES-verified sender address |
+| `ECERTIFY_SES_REGION` | Email | SES Region, default `us-east-1` |
+| `ECERTIFY_EMAIL_MODE` | Local dev only | `preview` simulates email and enables the local admin login. Ignored when `NODE_ENV=production` |
 | `PORT`, `HOST` | Self-running | API listen address (defaults `8787`, `127.0.0.1`) |
 
 If the admin variables are missing, the site still works fully and the email tab explains that email is turned off.
@@ -320,7 +327,7 @@ If the admin variables are missing, the site still works fully and the email tab
 - **Every email request** needs the admin session, must come from the same origin, and passes strict size, type, and address checks. Sends are rate limited to 70 per minute per client.
 - **Header injection** is blocked by stripping control characters from names, subjects, and sender text. Message content is HTML-escaped.
 - **Least privilege:** the runtime role can write its own logs, invalidate its cache, and send SES email, nothing else.
-- **No secrets in git.** `.certforge/`, `.env*`, and local Amplify state are ignored. Never commit `admin.env`.
+- **No secrets in git.** `.ecertify/`, `.env*`, and local Amplify state are ignored. Never commit `admin.env`.
 - Browser security headers and a Content Security Policy limit scripts, images, and connections to the site itself.
 
 To report a vulnerability, open a private security advisory on GitHub instead of a public issue.

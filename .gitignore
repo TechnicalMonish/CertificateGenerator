@@ -10,6 +10,7 @@ amplify.local.json
 .secrets/
 .amplify/
 .certforge/
+.ecertify/
 
 /amplify.local.json
 

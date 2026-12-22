@@ -1,9 +1,21 @@
-import type { EmailServiceConfig, EmailTemplate, NameStyle, Participant, TemplateAsset } from '../types'
-import { canvasBlob, ensureCertificateFont, loadImage, renderCertificateCanvas } from './certificate'
+import type { EmailServiceConfig, EmailTemplate, EmailThemeId, Participant, TemplateAsset, TextLayer } from '../types'
+import { canvasBlob, ensureCertificateFonts, loadImage, renderCertificateCanvas } from './certificate'
 import { fileSafeName } from './format'
 
+export const EMAIL_THEME_OPTIONS: readonly {
+  id: EmailThemeId
+  label: string
+  description: string
+  colors: readonly [string, string, string]
+}[] = [
+  { id: 'gallery', label: 'Gallery Frame', description: 'Bone paper, forest ink, and a quiet coral rule.', colors: ['#f6f0e2', '#182a24', '#e5573f'] },
+  { id: 'midnight', label: 'Midnight Laurels', description: 'Deep forest stage with warm gold ceremony.', colors: ['#162620', '#f1c75b', '#f6f0e2'] },
+  { id: 'celebration', label: 'Paper Celebration', description: 'Bright coral, sage, and cut-paper confetti.', colors: ['#e5573f', '#81a88c', '#fffaf0'] },
+]
+
 export const DEFAULT_EMAIL_TEMPLATE: EmailTemplate = {
-  fromName: 'Certificates',
+  themeId: 'gallery',
+  fromName: 'eCertify',
   replyTo: '',
   subject: 'Your {{event}} certificate, {{name}}',
   heading: 'Your certificate is ready',
@@ -25,28 +37,21 @@ export async function getEmailServiceConfig(): Promise<EmailServiceConfig> {
   return response.json() as Promise<EmailServiceConfig>
 }
 
-export async function createEmailAssetGenerator(template: TemplateAsset, style: NameStyle) {
+export async function createEmailAssetGenerator(template: TemplateAsset, layers: readonly TextLayer[]) {
   const [{ jsPDF }, image] = await Promise.all([
     import('jspdf'),
     loadImage(template.url),
-    ensureCertificateFont(style),
+    ensureCertificateFonts(layers),
   ])
 
   return async (name: string) => {
-    const canvas = renderCertificateCanvas(image, name, style)
+    const canvas = renderCertificateCanvas(image, name, layers)
     const orientation = canvas.width >= canvas.height ? 'landscape' : 'portrait'
-    const pdf = new jsPDF({
-      orientation,
-      unit: 'px',
-      format: [canvas.width, canvas.height],
-      compress: true,
-      hotfixes: ['px_scaling'],
-    })
+    const pdf = new jsPDF({ orientation, unit: 'px', format: [canvas.width, canvas.height], compress: true, hotfixes: ['px_scaling'] })
     pdf.addImage(canvas.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, canvas.width, canvas.height, undefined, 'FAST')
     const certificatePdf = pdf.output('blob')
 
-    const maxWidth = 1200
-    const scale = Math.min(1, maxWidth / canvas.width)
+    const scale = Math.min(1, 1200 / canvas.width)
     const previewCanvas = document.createElement('canvas')
     previewCanvas.width = Math.round(canvas.width * scale)
     previewCanvas.height = Math.round(canvas.height * scale)
@@ -68,19 +73,13 @@ interface SendCertificateEmailInput {
   certificatePreview: Blob
 }
 
-export async function sendCertificateEmail({
-  participant,
-  template,
-  eventName,
-  dateLine,
-  certificatePdf,
-  certificatePreview,
-}: SendCertificateEmailInput) {
+export async function sendCertificateEmail({ participant, template, eventName, dateLine, certificatePdf, certificatePreview }: SendCertificateEmailInput) {
   const data = new FormData()
   data.set('recipientName', participant.name)
   data.set('recipientEmail', participant.email)
   data.set('fromName', template.fromName)
   data.set('replyTo', template.replyTo)
+  data.set('themeId', template.themeId)
   data.set('subject', personalize(template.subject, participant, eventName, dateLine))
   data.set('heading', personalize(template.heading, participant, eventName, dateLine))
   data.set('message', personalize(template.message, participant, eventName, dateLine))
@@ -92,7 +91,7 @@ export async function sendCertificateEmail({
     method: 'POST',
     body: data,
     credentials: 'same-origin',
-    headers: { 'X-CertForge-Request': 'email-delivery' },
+    headers: { 'X-eCertify-Request': 'email-delivery' },
   })
   const result = await response.json() as { messageId?: string; error?: string }
   if (!response.ok) throw new Error(result.error || 'The certificate email could not be sent.')

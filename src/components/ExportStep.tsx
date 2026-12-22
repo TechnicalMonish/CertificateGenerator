@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Check, Download, FileArchive, FileCheck2, Files, Images, LoaderCircle, Mail, ShieldCheck, Square } from 'lucide-react'
-import type { ExportFormat, GeneratedBatch, GenerationProgress, NameStyle, Participant, TemplateAsset } from '../types'
+import type { ExportFormat, GeneratedBatch, GenerationProgress, Participant, TemplateAsset, TextLayer } from '../types'
 import { estimatedBatchSize, generateBatch } from '../lib/generate'
 import { downloadBlob } from '../lib/download'
 import { formatBytes } from '../lib/format'
@@ -13,7 +13,7 @@ interface ExportStepProps {
   template: TemplateAsset
   names: string[]
   participants: Participant[]
-  style: NameStyle
+  layers: TextLayer[]
   sampleIndex: number
   admin: AdminController
   onBack: () => void
@@ -34,7 +34,7 @@ const formats: readonly {
 
 type GenerateStatus = 'idle' | 'running' | 'complete' | 'error'
 
-export function ExportStep({ template, names, participants, style, sampleIndex, admin, onBack, onReset }: ExportStepProps) {
+export function ExportStep({ template, names, participants, layers, sampleIndex, admin, onBack, onReset }: ExportStepProps) {
   const [deliveryMode, setDeliveryMode] = useState<'download' | 'email'>('download')
   const [format, setFormat] = useState<ExportFormat>('pdf-zip')
   const [status, setStatus] = useState<GenerateStatus>('idle')
@@ -60,7 +60,7 @@ export function ExportStep({ template, names, participants, style, sampleIndex, 
       const batch = await generateBatch({
         template,
         names,
-        style,
+        layers,
         format,
         signal: controller.signal,
         onProgress: setProgress,
@@ -95,7 +95,7 @@ export function ExportStep({ template, names, participants, style, sampleIndex, 
       <div className={deliveryMode === 'email' ? 'export-layout export-layout--email' : 'export-layout'}>
         <div className="export-preview">
           <div className="export-preview__bar"><span>{deliveryMode === 'email' ? 'Inline certificate preview' : 'Sample certificate'}</span><strong>{sampleName}</strong></div>
-          <CertificateCanvas template={template} name={sampleName} style={style} />
+          <CertificateCanvas template={template} name={sampleName} layers={layers} />
           <p><ShieldCheck size={16} /> {deliveryMode === 'email' ? 'Administrator emails send one finished certificate and one destination per request.' : 'The template and participant list stay on this device.'}</p>
         </div>
 
@@ -104,7 +104,7 @@ export function ExportStep({ template, names, participants, style, sampleIndex, 
             <EmailDeliveryPanel
               template={template}
               participants={participants}
-              style={style}
+              layers={layers}
               admin={admin}
             />
           ) : status === 'complete' && result ? (

@@ -41,17 +41,17 @@ const hash = scryptSync(password, salt, 64)
 const passwordHash = `scrypt.${salt.toString('base64url')}.${hash.toString('base64url')}`
 const sessionSecret = randomBytes(48).toString('base64url')
 
-const directory = resolve('.certforge')
+const directory = resolve('.ecertify')
 mkdirSync(directory, { recursive: true })
 const file = resolve(directory, 'admin.env')
 writeFileSync(file, [
-  `CERTFORGE_ADMIN_USERNAME=${username}`,
-  `CERTFORGE_ADMIN_PASSWORD_HASH=${passwordHash}`,
-  `CERTFORGE_SESSION_SECRET=${sessionSecret}`,
+  `ECERTIFY_ADMIN_USERNAME=${username}`,
+  `ECERTIFY_ADMIN_PASSWORD_HASH=${passwordHash}`,
+  `ECERTIFY_SESSION_SECRET=${sessionSecret}`,
   '',
 ].join('\n'), { mode: 0o600 })
 
 console.log(`\nAdmin credentials written to ${file}`)
 console.log('The password itself was not saved. Upload the file to your deployment, then delete it:\n')
-console.log(`  aws amplifygen3 var upload '${file}' --secrets CERTFORGE_ADMIN_PASSWORD_HASH,CERTFORGE_SESSION_SECRET -e preview`)
+console.log(`  aws amplifygen3 var upload '${file}' --secrets ECERTIFY_ADMIN_PASSWORD_HASH,ECERTIFY_SESSION_SECRET -e preview`)
 console.log(`  rm '${file}'`)

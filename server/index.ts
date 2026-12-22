@@ -6,17 +6,17 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { secureHeaders } from 'hono/secure-headers'
 
 const app = new Hono()
-const region = process.env.CERTFORGE_SES_REGION?.trim() || 'us-east-1'
-const fromEmail = process.env.CERTFORGE_FROM_EMAIL?.trim() || ''
-const previewMode = process.env.CERTFORGE_EMAIL_MODE === 'preview' && process.env.NODE_ENV !== 'production'
-const adminUsername = previewMode ? 'admin' : process.env.CERTFORGE_ADMIN_USERNAME?.trim() || ''
+const region = (process.env.ECERTIFY_SES_REGION ?? process.env.CERTFORGE_SES_REGION)?.trim() || 'us-east-1'
+const fromEmail = (process.env.ECERTIFY_FROM_EMAIL ?? process.env.CERTFORGE_FROM_EMAIL)?.trim() || ''
+const previewMode = (process.env.ECERTIFY_EMAIL_MODE ?? process.env.CERTFORGE_EMAIL_MODE) === 'preview' && process.env.NODE_ENV !== 'production'
+const adminUsername = previewMode ? 'admin' : (process.env.ECERTIFY_ADMIN_USERNAME ?? process.env.CERTFORGE_ADMIN_USERNAME)?.trim() || ''
 const previewPasswordHash = hashPassword('preview-admin')
-const adminPasswordHash = previewMode ? previewPasswordHash : process.env.CERTFORGE_ADMIN_PASSWORD_HASH?.trim() || ''
+const adminPasswordHash = previewMode ? previewPasswordHash : (process.env.ECERTIFY_ADMIN_PASSWORD_HASH ?? process.env.CERTFORGE_ADMIN_PASSWORD_HASH)?.trim() || ''
 const sessionSecret = previewMode
   ? randomBytes(32).toString('hex')
-  : process.env.CERTFORGE_SESSION_SECRET?.trim() || ''
+  : (process.env.ECERTIFY_SESSION_SECRET ?? process.env.CERTFORGE_SESSION_SECRET)?.trim() || ''
 const adminConfigured = Boolean(adminUsername && adminPasswordHash && sessionSecret.length >= 32)
-const SESSION_COOKIE = 'certforge_admin'
+const SESSION_COOKIE = 'ecertify_admin'
 const SESSION_SECONDS = 8 * 60 * 60
 const ses = new SESv2Client({ region, maxAttempts: 3 })
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -99,15 +99,25 @@ function escapeHtml(value: string) {
     .replaceAll("'", '&#039;')
 }
 
-function paragraphs(value: string) {
+function paragraphs(value: string, color: string) {
   return value
     .split(/\n{2,}/)
-    .map((paragraph) => `<p style="margin:0 0 16px;line-height:1.7;color:#3c392f">${escapeHtml(paragraph).replaceAll('\n', '<br>')}</p>`)
+    .map((paragraph) => `<p style="margin:0 0 16px;line-height:1.7;color:${color}">${escapeHtml(paragraph).replaceAll('\n', '<br>')}</p>`)
     .join('')
 }
 
-function emailHtml(heading: string, message: string, recipientName: string) {
-  return `<!doctype html><html><body style="margin:0;background:#f4e8c1;font-family:Arial,sans-serif;color:#1f1b18"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4e8c1"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:720px;background:#fff8df;border:1px solid #a89c7e"><tr><td style="padding:32px 28px"><h1 style="margin:0 0 18px;color:#21352a;font-size:28px;line-height:1.2">${escapeHtml(heading)}</h1><p style="margin:0 0 16px;line-height:1.7;color:#3c392f">Hello ${escapeHtml(recipientName)},</p>${paragraphs(message)}<div style="margin-top:28px;border-top:1px solid #d9cfae;padding-top:24px"><img src="cid:certificate-preview" alt="Your certificate" width="664" style="display:block;width:100%;height:auto;border:1px solid #a89c7e"></div><p style="margin:20px 0 0;color:#625b4d;font-size:12px;line-height:1.5">A print-quality PDF is attached to this email.</p></td></tr></table></td></tr></table></body></html>`
+type EmailThemeId = 'gallery' | 'midnight' | 'celebration'
+
+function emailHtml(themeId: EmailThemeId, heading: string, message: string, recipientName: string) {
+  const safeHeading = escapeHtml(heading)
+  const safeName = escapeHtml(recipientName)
+  if (themeId === 'midnight') {
+    return `<!doctype html><html><body style="margin:0;background:#101c18;font-family:Arial,sans-serif;color:#f6f0e2"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#101c18"><tr><td align="center" style="padding:36px 16px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:720px;background:#182a24;border:1px solid #f1c75b"><tr><td style="padding:22px 28px;border-bottom:1px solid #607468;color:#f1c75b;font-weight:700;font-size:20px">eCertify · Midnight Laurels</td></tr><tr><td style="padding:34px 28px"><h1 style="margin:0 0 18px;color:#f1c75b;font-size:30px;line-height:1.2">${safeHeading}</h1><p style="margin:0 0 16px;color:#f6f0e2;line-height:1.7">Hello ${safeName},</p>${paragraphs(message, '#d8d1bf')}<div style="margin-top:28px;background:#f6f0e2;padding:14px"><img src="cid:certificate-preview" alt="Your certificate" width="636" style="display:block;width:100%;height:auto"></div><p style="margin:18px 0 0;color:#bdb7a7;font-size:12px">A print-quality PDF is attached.</p></td></tr></table></td></tr></table></body></html>`
+  }
+  if (themeId === 'celebration') {
+    return `<!doctype html><html><body style="margin:0;background:#f6f0e2;font-family:Arial,sans-serif;color:#182a24"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f0e2"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:720px;background:#fffaf0;border:1px solid #182a24"><tr><td style="background:#e5573f;padding:24px 28px;color:#fffaf0"><span style="display:inline-block;width:12px;height:12px;background:#f1c75b;margin-right:6px"></span><span style="display:inline-block;width:12px;height:12px;background:#81a88c;margin-right:12px"></span><strong style="font-size:20px">eCertify · Paper Celebration</strong></td></tr><tr><td style="padding:32px 28px"><h1 style="margin:0 0 18px;color:#182a24;font-size:30px;line-height:1.2">${safeHeading}</h1><p style="margin:0 0 16px;color:#182a24;line-height:1.7">Hello ${safeName},</p>${paragraphs(message, '#4f5148')}<div style="margin-top:28px;border:10px solid #81a88c;padding:5px"><img src="cid:certificate-preview" alt="Your certificate" width="626" style="display:block;width:100%;height:auto"></div><p style="margin:18px 0 0;color:#69675d;font-size:12px">A print-quality PDF is attached.</p></td></tr></table></td></tr></table></body></html>`
+  }
+  return `<!doctype html><html><body style="margin:0;background:#e6dcc4;font-family:Arial,sans-serif;color:#191916"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#e6dcc4"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:720px;background:#f6f0e2;border:1px solid #182a24"><tr><td style="background:#182a24;padding:22px 28px;color:#f6f0e2;font-weight:700;font-size:20px">eCertify · Gallery Frame</td></tr><tr><td style="padding:32px 28px"><h1 style="margin:0 0 18px;color:#182a24;font-size:30px;line-height:1.2">${safeHeading}</h1><p style="margin:0 0 16px;color:#182a24;line-height:1.7">Hello ${safeName},</p>${paragraphs(message, '#4d4a40')}<div style="margin-top:28px;border-top:4px solid #e5573f;padding-top:18px"><img src="cid:certificate-preview" alt="Your certificate" width="664" style="display:block;width:100%;height:auto;border:1px solid #9c927a"></div><p style="margin:18px 0 0;color:#655f52;font-size:12px">A print-quality PDF is attached.</p></td></tr></table></td></tr></table></body></html>`
 }
 
 function clientKey(request: Request) {
@@ -207,7 +217,7 @@ app.get('/api/email/config', (context) => {
     enabled: previewMode || Boolean(fromEmail),
     previewMode,
     region,
-    fromEmail: previewMode ? 'preview@certforge.local' : fromEmail,
+    fromEmail: previewMode ? 'preview@ecertify.local' : fromEmail,
     maxPdfBytes: MAX_PDF_BYTES,
     maxPreviewBytes: MAX_PREVIEW_BYTES,
   })
@@ -215,7 +225,7 @@ app.get('/api/email/config', (context) => {
 
 app.post('/api/email/send', async (context) => {
   if (!sameOrigin(context.req.raw)) {
-    return context.json({ error: 'This request did not come from the CertForge website.' }, 403)
+    return context.json({ error: 'This request did not come from the eCertify website.' }, 403)
   }
   if (!withinWindow(sendWindows, clientKey(context.req.raw), MAX_SEND_REQUESTS_PER_MINUTE, 60_000)) {
     return context.json({ error: 'Email sending is moving too quickly. Wait a minute and retry the failed recipients.' }, 429)
@@ -236,7 +246,9 @@ app.post('/api/email/send', async (context) => {
   const subject = cleanHeader(String(data.get('subject') || ''), 150)
   const heading = cleanHeader(String(data.get('heading') || ''), 180)
   const message = String(data.get('message') || '').replace(/\r/g, '').trim().slice(0, 5000)
-  const fromName = cleanHeader(String(data.get('fromName') || 'Certificates'), 80)
+  const fromName = cleanHeader(String(data.get('fromName') || 'eCertify'), 80)
+  const themeValue = String(data.get('themeId') || 'gallery')
+  const themeId: EmailThemeId = themeValue === 'midnight' || themeValue === 'celebration' ? themeValue : 'gallery'
   const replyTo = String(data.get('replyTo') || '').trim().toLowerCase()
   const pdf = data.get('certificatePdf')
   const preview = data.get('certificatePreview')
@@ -269,7 +281,7 @@ app.post('/api/email/send', async (context) => {
           Subject: { Data: subject, Charset: 'UTF-8' },
           Body: {
             Text: { Data: `Hello ${recipientName},\n\n${message}\n\nA print-quality PDF certificate is attached.`, Charset: 'UTF-8' },
-            Html: { Data: emailHtml(heading, message, recipientName), Charset: 'UTF-8' },
+            Html: { Data: emailHtml(themeId, heading, message, recipientName), Charset: 'UTF-8' },
           },
           Attachments: [
             {
@@ -310,13 +322,13 @@ app.post('/api/email/send', async (context) => {
 })
 
 app.notFound((context) => context.json({ error: 'API route not found.' }, 404))
-app.onError((_error, context) => context.json({ error: 'The CertForge API encountered an unexpected error.' }, 500))
+app.onError((_error, context) => context.json({ error: 'The eCertify API encountered an unexpected error.' }, 500))
 
 const port = Number(process.env.PORT || 8787)
 const hostname = process.env.HOST || '127.0.0.1'
 
 serve({ fetch: app.fetch, port, hostname }, (info) => {
   if (process.env.NODE_ENV !== 'test') {
-    console.log(`CertForge API listening on http://${info.address}:${info.port}`)
+    console.log(`eCertify API listening on http://${info.address}:${info.port}`)
   }
 })

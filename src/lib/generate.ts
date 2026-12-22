@@ -2,16 +2,16 @@ import type {
   ExportFormat,
   GeneratedBatch,
   GenerationProgress,
-  NameStyle,
   TemplateAsset,
+  TextLayer,
 } from '../types'
-import { canvasBlob, ensureCertificateFont, loadImage, renderCertificateCanvas } from './certificate'
+import { canvasBlob, ensureCertificateFonts, loadImage, renderCertificateCanvas } from './certificate'
 import { fileSafeName, todayStamp } from './format'
 
 interface GenerateBatchOptions {
   template: TemplateAsset
   names: readonly string[]
-  style: NameStyle
+  layers: readonly TextLayer[]
   format: ExportFormat
   signal?: AbortSignal
   onProgress?: (progress: GenerationProgress) => void
@@ -36,7 +36,7 @@ function yieldToBrowser() {
 export async function generateBatch({
   template,
   names,
-  style,
+  layers,
   format,
   signal,
   onProgress,
@@ -50,20 +50,13 @@ export async function generateBatch({
   ])
   const pdfForCanvas = (canvas: HTMLCanvasElement) => {
     const orientation = canvas.width >= canvas.height ? 'landscape' : 'portrait'
-    return new jsPDF({
-      orientation,
-      unit: 'px',
-      format: [canvas.width, canvas.height],
-      compress: true,
-      hotfixes: ['px_scaling'],
-    })
+    return new jsPDF({ orientation, unit: 'px', format: [canvas.width, canvas.height], compress: true, hotfixes: ['px_scaling'] })
   }
   const addCanvasToPdf = (pdf: InstanceType<typeof jsPDF>, canvas: HTMLCanvasElement) => {
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.94)
-    pdf.addImage(dataUrl, 'JPEG', 0, 0, canvas.width, canvas.height, undefined, 'FAST')
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, canvas.width, canvas.height, undefined, 'FAST')
   }
 
-  await ensureCertificateFont(style)
+  await ensureCertificateFonts(layers)
   const image = await loadImage(template.url)
   const seenNames = new Map<string, number>()
   const stamp = todayStamp()
@@ -73,23 +66,18 @@ export async function generateBatch({
   for (let index = 0; index < names.length; index += 1) {
     assertNotAborted(signal)
     const attendee = names[index]!
-    const canvas = renderCertificateCanvas(image, attendee, style)
+    const canvas = renderCertificateCanvas(image, attendee, layers)
     const safeName = nextFileName(attendee, seenNames)
 
     if (format === 'png-zip') {
-      const png = await canvasBlob(canvas, 'image/png')
-      zip!.file(`${safeName}.png`, png)
+      zip!.file(`${safeName}.png`, await canvasBlob(canvas, 'image/png'))
     } else if (format === 'pdf-zip') {
       const pdf = pdfForCanvas(canvas)
       addCanvasToPdf(pdf, canvas)
       zip!.file(`${safeName}.pdf`, pdf.output('arraybuffer'))
     } else {
-      if (!combinedPdf) {
-        combinedPdf = pdfForCanvas(canvas)
-      } else {
-        const orientation = canvas.width >= canvas.height ? 'landscape' : 'portrait'
-        combinedPdf.addPage([canvas.width, canvas.height], orientation)
-      }
+      if (!combinedPdf) combinedPdf = pdfForCanvas(canvas)
+      else combinedPdf.addPage([canvas.width, canvas.height], canvas.width >= canvas.height ? 'landscape' : 'portrait')
       addCanvasToPdf(combinedPdf, canvas)
     }
 
@@ -99,30 +87,15 @@ export async function generateBatch({
 
   assertNotAborted(signal)
   if (combinedPdf) {
-    return {
-      blob: combinedPdf.output('blob'),
-      fileName: `certforge-certificates-${stamp}.pdf`,
-      format,
-      count: names.length,
-    }
+    return { blob: combinedPdf.output('blob'), fileName: `ecertify-certificates-${stamp}.pdf`, format, count: names.length }
   }
 
-  const blob = await zip!.generateAsync({
-    type: 'blob',
-    compression: 'DEFLATE',
-    compressionOptions: { level: 4 },
-  })
-  return {
-    blob,
-    fileName: `certforge-certificates-${stamp}.zip`,
-    format,
-    count: names.length,
-  }
+  const blob = await zip!.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 4 } })
+  return { blob, fileName: `ecertify-certificates-${stamp}.zip`, format, count: names.length }
 }
 
 export function estimatedBatchSize(templateBytes: number, count: number, format: ExportFormat) {
   const minimumPerCertificate = format === 'png-zip' ? 120_000 : 90_000
   const sourceRatio = format === 'png-zip' ? 1.05 : 0.9
-  const perCertificate = Math.max(minimumPerCertificate, Math.round(templateBytes * sourceRatio))
-  return perCertificate * count
+  return Math.max(minimumPerCertificate, Math.round(templateBytes * sourceRatio)) * count
 }

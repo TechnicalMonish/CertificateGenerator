@@ -22,7 +22,7 @@ export function ResetDialog({ open, onCancel, onConfirm }: ResetDialogProps) {
       <button className="icon-button reset-dialog__close" type="button" onClick={onCancel} aria-label="Close"><X size={18} /></button>
       <span className="reset-dialog__icon"><RotateCcw size={24} /></span>
       <h2>Start a new certificate batch?</h2>
-      <p>The uploaded template, workbook, name placement, and any generated download in this tab will be cleared.</p>
+      <p>The uploaded template, workbook, text layers, and any generated download in this tab will be cleared.</p>
       <div className="reset-dialog__actions"><button className="button button--secondary" type="button" onClick={onCancel}>Keep this batch</button><button className="button button--danger" type="button" onClick={onConfirm}>Clear and start over</button></div>
     </dialog>
   )

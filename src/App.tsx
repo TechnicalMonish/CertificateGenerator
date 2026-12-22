@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import type { NameStyle, Notice, RosterWorkbook, TemplateAsset, WorkflowStep } from './types'
+import type { Notice, RosterWorkbook, TemplateAsset, TextLayer, WorkflowStep } from './types'
 import { useAdminSession } from './hooks/useAdminSession'
-import { defaultNameStyle } from './lib/certificate'
+import { defaultTextLayers } from './lib/certificate'
 import { parseWorkbook, selectEmailColumn, selectNameColumn, selectWorkbookSheet } from './lib/excel'
 import { loadTemplate, releaseTemplate } from './lib/template'
 import { AdminDialog } from './components/AdminDialog'
+import { AppFooter } from './components/AppFooter'
 import { AppHeader } from './components/AppHeader'
 import { DesignStep } from './components/DesignStep'
 import { ExportStep } from './components/ExportStep'
@@ -21,7 +22,7 @@ export default function App() {
   const [step, setStep] = useState<WorkflowStep>('template')
   const [template, setTemplate] = useState<TemplateAsset | null>(null)
   const [workbook, setWorkbook] = useState<RosterWorkbook | null>(null)
-  const [nameStyle, setNameStyle] = useState<NameStyle>(() => defaultNameStyle(1920))
+  const [layers, setLayers] = useState<TextLayer[]>(() => defaultTextLayers(1920))
   const [sampleIndex, setSampleIndex] = useState(0)
   const [templateLoading, setTemplateLoading] = useState(false)
   const [workbookLoading, setWorkbookLoading] = useState(false)
@@ -48,7 +49,7 @@ export default function App() {
     releaseTemplate(template)
     setTemplate(null)
     setWorkbook(null)
-    setNameStyle(defaultNameStyle(1920))
+    setLayers(defaultTextLayers(1920))
     setSampleIndex(0)
     setTemplateError('')
     setWorkbookError('')
@@ -68,7 +69,7 @@ export default function App() {
       const nextTemplate = await loadTemplate(file)
       releaseTemplate(template)
       setTemplate(nextTemplate)
-      setNameStyle(defaultNameStyle(nextTemplate.width))
+      setLayers(defaultTextLayers(nextTemplate.width))
       addNotice('success', 'Template ready. Its exact dimensions will be used for every certificate.')
     } catch (caught) {
       setTemplateError(caught instanceof Error ? caught.message : 'The template could not be loaded.')
@@ -166,9 +167,9 @@ export default function App() {
           <DesignStep
             template={template}
             workbook={workbook}
-            style={nameStyle}
+            layers={layers}
             sampleIndex={sampleIndex}
-            onStyleChange={setNameStyle}
+            onLayersChange={setLayers}
             onSampleChange={setSampleIndex}
             onBack={() => setStep('roster')}
             onContinue={() => setStep('export')}
@@ -179,7 +180,7 @@ export default function App() {
             template={template}
             names={workbook.names}
             participants={workbook.participants}
-            style={nameStyle}
+            layers={layers}
             sampleIndex={sampleIndex}
             admin={admin}
             onBack={() => setStep('design')}
@@ -187,6 +188,7 @@ export default function App() {
           />
         )}
       </main>
+      <AppFooter />
       <NoticeRegion notices={notices} onDismiss={(id) => setNotices((current) => current.filter((notice) => notice.id !== id))} />
       <ResetDialog open={resetOpen} onCancel={() => setResetOpen(false)} onConfirm={clearBatch} />
       <AdminDialog open={adminOpen} admin={admin} onClose={() => setAdminOpen(false)} />

@@ -10,7 +10,7 @@ interface AppHeaderProps {
 export function AppHeader({ adminName, onAdmin, onReset }: AppHeaderProps) {
   return (
     <header className="app-header">
-      <div className="app-brand"><MosaicMark /><span>CertForge</span><small>Free batch certificate generator</small></div>
+      <div className="app-brand"><MosaicMark /><span>eCertify</span><small>Layered certificate studio</small></div>
       <div className="app-header__actions">
         <span className="privacy-badge"><ShieldCheck size={15} /> Files stay in your browser</span>
         <button className="header-action" type="button" onClick={onReset}><RotateCcw size={16} /> Start over</button>

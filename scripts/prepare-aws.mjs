@@ -13,10 +13,10 @@ function aws(args) {
 
 const account = JSON.parse(aws(['sts', 'get-caller-identity'])).Account
 const region = aws(['configure', 'get', 'region']) || 'us-east-1'
-const appName = 'certforge'
+const appName = 'ecertify'
 const environment = requestedEnvironment
-const roleName = `CertForgeAmplify-${environment}`
-const outDir = resolve('.certforge', 'iam')
+const roleName = `eCertifyAmplify-${environment}`
+const outDir = resolve('.ecertify', 'iam')
 mkdirSync(outDir, { recursive: true })
 
 const trust = {
@@ -87,5 +87,5 @@ console.log(`  ${trustPath}`)
 console.log(`  ${permissionsPath}`)
 console.log('\nReview them, then create the role only when you are ready:')
 console.log(`aws iam create-role --role-name ${roleName} --assume-role-policy-document 'file://${trustPath}'`)
-console.log(`aws iam put-role-policy --role-name ${roleName} --policy-name CertForgeRuntime --policy-document 'file://${permissionsPath}'`)
+console.log(`aws iam put-role-policy --role-name ${roleName} --policy-name eCertifyRuntime --policy-document 'file://${permissionsPath}'`)
 console.log(`aws amplifygen3 env edit --env ${environment} --role-permissions-mode full --role-arn arn:aws:iam::${account}:role/${roleName}`)

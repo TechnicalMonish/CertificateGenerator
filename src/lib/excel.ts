@@ -80,7 +80,7 @@ export function extractParticipants(sheet: RosterSheet, nameColumnIndex: number,
   })
 
   if (participants.length > MAX_ATTENDEES) {
-    throw new Error(`This workbook has ${participants.length.toLocaleString()} names. CertForge supports up to ${MAX_ATTENDEES.toLocaleString()} per batch.`)
+    throw new Error(`This workbook has ${participants.length.toLocaleString()} names. eCertify supports up to ${MAX_ATTENDEES.toLocaleString()} per batch.`)
   }
 
   return {
