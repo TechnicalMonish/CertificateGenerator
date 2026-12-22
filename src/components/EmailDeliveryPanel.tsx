@@ -130,6 +130,7 @@ function EmailComposer({ template, participants, style, adminName, onSignOut }: 
           <label className="field field--compact"><span>Sender display name</span><input className="builder-input" maxLength={80} value={emailTemplate.fromName} onChange={(event) => changeTemplate('fromName', event.target.value)} /></label>
           <label className="field field--compact"><span>Reply-to address</span><input className="builder-input" type="email" placeholder="Optional" value={emailTemplate.replyTo} onChange={(event) => changeTemplate('replyTo', event.target.value)} /></label>
         </div>
+        <p className="sender-preview">Recipients see: <strong>{emailTemplate.fromName.trim() || 'Certificates'}</strong> <code>&lt;{serviceConfig?.fromEmail || 'your verified sender'}&gt;</code></p>
         <div className="control-pair">
           <label className="field field--compact"><span>Event name</span><input className="builder-input" maxLength={80} placeholder="Used for {{event}}" value={eventName} onChange={(event) => setEventName(event.target.value)} /></label>
           <label className="field field--compact"><span>Date</span><input className="builder-input" maxLength={60} placeholder="Used for {{date}}" value={dateLine} onChange={(event) => setDateLine(event.target.value)} /></label>

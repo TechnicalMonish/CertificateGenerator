@@ -2216,3 +2216,15 @@ img {
 @media (max-width: 560px) {
   .admin-button { font-size: 0.68rem; }
 }
+
+.sender-preview {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  background: #eadcae;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.68rem;
+  overflow-wrap: anywhere;
+}
+.sender-preview strong { color: var(--forest); }
+.sender-preview code { color: var(--forest); font-weight: 700; }
