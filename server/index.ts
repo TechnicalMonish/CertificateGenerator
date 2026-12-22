@@ -297,10 +297,13 @@ app.post('/api/email/send', async (context) => {
   } catch (error) {
     if (error instanceof SESv2ServiceException) {
       const status = error.$metadata.httpStatusCode === 429 ? 429 : 502
-      const message = error.name === 'MessageRejected'
+      console.log(`SES send failed: ${error.name}: ${error.message}`)
+      const reason = error.name === 'MessageRejected'
         ? 'SES rejected this email. Check the verified sender, recipient, and sandbox status.'
-        : 'SES could not send this email. Retry it after checking the deployment configuration.'
-      return context.json({ error: message }, status)
+        : error.name === 'AccessDeniedException' || error.name === 'NotAuthorizedException'
+          ? 'The site role is not allowed to send email yet. The deployment owner needs to finish the runtime permission setup.'
+          : 'SES could not send this email. Retry it after checking the deployment configuration.'
+      return context.json({ error: `${reason} (${error.name})`, code: error.name }, status)
     }
     return context.json({ error: 'The email service could not complete this request.' }, 502)
   }
