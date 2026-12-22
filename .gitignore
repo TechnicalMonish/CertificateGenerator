@@ -1,0 +1,22 @@
+node_modules/
+dist/
+server-dist/
+coverage/
+.DS_Store
+.env
+.env.*
+!.env.example
+amplify.local.json
+.secrets/
+.amplify/
+.certforge/
+
+/amplify.local.json
+
+# Local design/test working files (keep the design-system record)
+.impeccable/*
+!.impeccable/design.json
+!.impeccable/surfaces/
+
+# Generated IAM scratch files
+.agents/
