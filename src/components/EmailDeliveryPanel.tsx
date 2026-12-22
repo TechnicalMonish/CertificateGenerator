@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, CircleAlert, LogOut, Mail, Pause, RefreshCw, Send, Settings2, ShieldCheck } from 'lucide-react'
 import type { EmailDelivery, EmailServiceConfig, EmailTemplate, NameStyle, Participant, TemplateAsset } from '../types'
-import { adminLogout, fetchAdminSession, type AdminSession } from '../lib/admin'
+import type { AdminController } from '../hooks/useAdminSession'
 import { createEmailAssetGenerator, DEFAULT_EMAIL_TEMPLATE, getEmailServiceConfig, personalize, sendCertificateEmail } from '../lib/email'
 import { formatBytes } from '../lib/format'
 import { AdminLogin } from './AdminLogin'
@@ -11,42 +11,31 @@ interface EmailDeliveryPanelProps {
   template: TemplateAsset
   participants: Participant[]
   style: NameStyle
+  admin: AdminController
 }
 
-interface EmailComposerProps extends EmailDeliveryPanelProps {
+interface EmailComposerProps {
+  template: TemplateAsset
+  participants: Participant[]
+  style: NameStyle
   adminName: string
   onSignOut: () => void
 }
 
 const wait = (milliseconds: number) => new Promise((resolve) => window.setTimeout(resolve, milliseconds))
 
-export function EmailDeliveryPanel(props: EmailDeliveryPanelProps) {
-  const [session, setSession] = useState<AdminSession | null>(null)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    let active = true
-    void fetchAdminSession()
-      .then((result) => { if (active) setSession(result) })
-      .catch((caught: unknown) => { if (active) setError(caught instanceof Error ? caught.message : 'The administrator service is unavailable.') })
-    return () => { active = false }
-  }, [])
-
-  const signOut = async () => {
-    await adminLogout()
-    setSession((current) => current ? { ...current, authenticated: false, username: undefined } : current)
-  }
-
+export function EmailDeliveryPanel({ template, participants, style, admin }: EmailDeliveryPanelProps) {
+  const { session, error, setSession, signOut } = admin
   if (error) return <div className="email-delivery-panel"><p className="inline-error" role="alert">{error}</p></div>
   if (!session) return <div className="email-delivery-panel"><p className="admin-checking">Checking administrator access…</p></div>
   if (!session.authenticated) return <AdminLogin session={session} onSignedIn={setSession} />
-  return <EmailComposer {...props} adminName={session.username || 'Administrator'} onSignOut={() => void signOut()} />
+  return <EmailComposer template={template} participants={participants} style={style} adminName={session.username || 'Administrator'} onSignOut={() => void signOut()} />
 }
 
 function EmailComposer({ template, participants, style, adminName, onSignOut }: EmailComposerProps) {
   const [emailTemplate, setEmailTemplate] = useState<EmailTemplate>(DEFAULT_EMAIL_TEMPLATE)
-  const [eventName, setEventName] = useState(template.builtInConfig?.eventName || '')
-  const [dateLine, setDateLine] = useState(template.builtInConfig?.dateLine || '')
+  const [eventName, setEventName] = useState('')
+  const [dateLine, setDateLine] = useState('')
   const [serviceConfig, setServiceConfig] = useState<EmailServiceConfig | null>(null)
   const [configError, setConfigError] = useState('')
   const [deliveries, setDeliveries] = useState<EmailDelivery[]>(() => participants.map((participant) => ({

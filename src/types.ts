@@ -1,27 +1,5 @@
 export type WorkflowStep = 'template' | 'roster' | 'design' | 'export'
 
-export type BuiltInTemplateId = 'midnight-keynote' | 'orange-orbit' | 'cloud-grid' | 'summit-map' | 'pixel-stage'
-
-export interface TemplateEditorConfig {
-  templateId: BuiltInTemplateId
-  certificateTitle: string
-  presentationLine: string
-  eventName: string
-  eventEdition: string
-  dateLine: string
-  locationLine: string
-  leftSignerName: string
-  leftSignerRole: string
-  rightSignerName: string
-  rightSignerRole: string
-  primaryColor: string
-  secondaryColor: string
-  backgroundColor: string
-  logoDataUrl: string | null
-  leftSignatureDataUrl: string | null
-  rightSignatureDataUrl: string | null
-}
-
 export interface TemplateAsset {
   file: File
   url: string
@@ -30,8 +8,6 @@ export interface TemplateAsset {
   width: number
   height: number
   size: number
-  source?: 'upload' | 'builtin'
-  builtInConfig?: TemplateEditorConfig
 }
 
 export interface ColumnOption {

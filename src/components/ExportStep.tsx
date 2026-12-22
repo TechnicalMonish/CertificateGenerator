@@ -5,6 +5,7 @@ import { estimatedBatchSize, generateBatch } from '../lib/generate'
 import { downloadBlob } from '../lib/download'
 import { formatBytes } from '../lib/format'
 import { CertificateCanvas } from './CertificateCanvas'
+import type { AdminController } from '../hooks/useAdminSession'
 import { EmailDeliveryPanel } from './EmailDeliveryPanel'
 import { MosaicMark } from './MosaicMark'
 
@@ -14,6 +15,7 @@ interface ExportStepProps {
   participants: Participant[]
   style: NameStyle
   sampleIndex: number
+  admin: AdminController
   onBack: () => void
   onReset: () => void
 }
@@ -32,7 +34,7 @@ const formats: readonly {
 
 type GenerateStatus = 'idle' | 'running' | 'complete' | 'error'
 
-export function ExportStep({ template, names, participants, style, sampleIndex, onBack, onReset }: ExportStepProps) {
+export function ExportStep({ template, names, participants, style, sampleIndex, admin, onBack, onReset }: ExportStepProps) {
   const [deliveryMode, setDeliveryMode] = useState<'download' | 'email'>('download')
   const [format, setFormat] = useState<ExportFormat>('pdf-zip')
   const [status, setStatus] = useState<GenerateStatus>('idle')
@@ -103,6 +105,7 @@ export function ExportStep({ template, names, participants, style, sampleIndex, 
               template={template}
               participants={participants}
               style={style}
+              admin={admin}
             />
           ) : status === 'complete' && result ? (
             <div className="batch-complete" role="status">

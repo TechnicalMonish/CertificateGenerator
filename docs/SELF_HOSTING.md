@@ -79,7 +79,7 @@ npm run build:amplify
 aws amplifygen3 deploy
 ```
 
-Open the `Visit:` URL. The site is public. In the last step choose **Email participants · admin**, sign in with the admin name and password, and send a test to an address your SES account allows.
+Open the `Visit:` URL. The site is public. Click **Admin login** (top right) and sign in with the admin name and password. Then, in the last step, choose **Email participants · admin** and send a test to an address your SES account allows.
 
 Production repeats steps 3 to 7 with `--env=production` and `-e production`. Deploying to production changes the live site, so confirm first.
 

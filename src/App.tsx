@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import type { NameStyle, Notice, RosterWorkbook, TemplateAsset, TemplateEditorConfig, WorkflowStep } from './types'
-import { defaultBuiltInConfig, renderBuiltInTemplate } from './lib/builtInTemplates'
+import type { NameStyle, Notice, RosterWorkbook, TemplateAsset, WorkflowStep } from './types'
+import { useAdminSession } from './hooks/useAdminSession'
 import { defaultNameStyle } from './lib/certificate'
 import { parseWorkbook, selectEmailColumn, selectNameColumn, selectWorkbookSheet } from './lib/excel'
 import { loadTemplate, releaseTemplate } from './lib/template'
+import { AdminDialog } from './components/AdminDialog'
 import { AppHeader } from './components/AppHeader'
 import { DesignStep } from './components/DesignStep'
 import { ExportStep } from './components/ExportStep'
@@ -16,9 +17,9 @@ import { TemplateStep } from './components/TemplateStep'
 let noticeSequence = 0
 
 export default function App() {
+  const admin = useAdminSession()
   const [step, setStep] = useState<WorkflowStep>('template')
   const [template, setTemplate] = useState<TemplateAsset | null>(null)
-  const [builtInConfig, setBuiltInConfig] = useState<TemplateEditorConfig>(() => defaultBuiltInConfig())
   const [workbook, setWorkbook] = useState<RosterWorkbook | null>(null)
   const [nameStyle, setNameStyle] = useState<NameStyle>(() => defaultNameStyle(1920))
   const [sampleIndex, setSampleIndex] = useState(0)
@@ -28,6 +29,7 @@ export default function App() {
   const [workbookError, setWorkbookError] = useState('')
   const [notices, setNotices] = useState<Notice[]>([])
   const [resetOpen, setResetOpen] = useState(false)
+  const [adminOpen, setAdminOpen] = useState(false)
   const templateRef = useRef<TemplateAsset | null>(null)
 
   useEffect(() => {
@@ -40,12 +42,6 @@ export default function App() {
     const id = ++noticeSequence
     setNotices([{ id, tone, message }])
     window.setTimeout(() => setNotices((current) => current.filter((notice) => notice.id !== id)), 3800)
-  }
-
-  const installTemplate = (nextTemplate: TemplateAsset) => {
-    releaseTemplate(template)
-    setTemplate(nextTemplate)
-    setNameStyle(defaultNameStyle(nextTemplate.width))
   }
 
   const clearBatch = () => {
@@ -70,25 +66,12 @@ export default function App() {
     setTemplateError('')
     try {
       const nextTemplate = await loadTemplate(file)
-      installTemplate({ ...nextTemplate, source: 'upload' })
+      releaseTemplate(template)
+      setTemplate(nextTemplate)
+      setNameStyle(defaultNameStyle(nextTemplate.width))
       addNotice('success', 'Template ready. Its exact dimensions will be used for every certificate.')
     } catch (caught) {
       setTemplateError(caught instanceof Error ? caught.message : 'The template could not be loaded.')
-    } finally {
-      setTemplateLoading(false)
-    }
-  }
-
-  const handleBuiltInTemplate = async () => {
-    setTemplateLoading(true)
-    setTemplateError('')
-    try {
-      const file = await renderBuiltInTemplate(builtInConfig)
-      const nextTemplate = await loadTemplate(file)
-      installTemplate({ ...nextTemplate, source: 'builtin', builtInConfig })
-      addNotice('success', 'Custom template rendered and ready for participant names.')
-    } catch (caught) {
-      setTemplateError(caught instanceof Error ? caught.message : 'The built-in template could not be rendered.')
     } finally {
       setTemplateLoading(false)
     }
@@ -150,18 +133,19 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <AppHeader onReset={requestReset} />
+      <AppHeader
+        adminName={admin.session?.authenticated ? admin.session.username ?? 'admin' : null}
+        onAdmin={() => setAdminOpen(true)}
+        onReset={requestReset}
+      />
       <StepRail current={step} templateReady={Boolean(template)} rosterReady={Boolean(workbook?.names.length)} onSelect={selectStep} />
       <main className="app-main">
         {step === 'template' && (
           <TemplateStep
             template={template}
-            builtInConfig={builtInConfig}
             loading={templateLoading}
             error={templateError}
             onFile={(file) => void handleTemplate(file)}
-            onBuiltInConfigChange={setBuiltInConfig}
-            onUseBuiltIn={handleBuiltInTemplate}
             onContinue={() => setStep('roster')}
           />
         )}
@@ -197,6 +181,7 @@ export default function App() {
             participants={workbook.participants}
             style={nameStyle}
             sampleIndex={sampleIndex}
+            admin={admin}
             onBack={() => setStep('design')}
             onReset={requestReset}
           />
@@ -204,6 +189,7 @@ export default function App() {
       </main>
       <NoticeRegion notices={notices} onDismiss={(id) => setNotices((current) => current.filter((notice) => notice.id !== id))} />
       <ResetDialog open={resetOpen} onCancel={() => setResetOpen(false)} onConfirm={clearBatch} />
+      <AdminDialog open={adminOpen} admin={admin} onClose={() => setAdminOpen(false)} />
     </div>
   )
 }

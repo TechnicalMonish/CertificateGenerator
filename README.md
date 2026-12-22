@@ -23,22 +23,21 @@ Optionally email every participant their certificate from your own mail account.
 2. [Features](#features)
 3. [How to use the website](#how-to-use-the-website)
 4. [Excel file format](#excel-file-format)
-5. [Built-in templates](#built-in-templates)
-6. [Emailing certificates (admin only)](#emailing-certificates-admin-only)
-7. [Architecture](#architecture)
-8. [Quick start](#quick-start)
-9. [Deploy your own copy on AWS Amplify](#deploy-your-own-copy-on-aws-amplify)
-10. [Shorten the website link](#shorten-the-website-link)
-11. [Configuration reference](#configuration-reference)
-12. [Security and privacy](#security-and-privacy)
-13. [Limits](#limits)
-14. [Scripts](#scripts)
-15. [Project structure](#project-structure)
-16. [Testing and quality](#testing-and-quality)
-17. [Troubleshooting](#troubleshooting)
-18. [FAQ](#faq)
-19. [Contributing](#contributing)
-20. [License](#license)
+5. [Emailing certificates (admin only)](#emailing-certificates-admin-only)
+6. [Architecture](#architecture)
+7. [Quick start](#quick-start)
+8. [Deploy your own copy on AWS Amplify](#deploy-your-own-copy-on-aws-amplify)
+9. [Shorten the website link](#shorten-the-website-link)
+10. [Configuration reference](#configuration-reference)
+11. [Security and privacy](#security-and-privacy)
+12. [Limits](#limits)
+13. [Scripts](#scripts)
+14. [Project structure](#project-structure)
+15. [Testing and quality](#testing-and-quality)
+16. [Troubleshooting](#troubleshooting)
+17. [FAQ](#faq)
+18. [Contributing](#contributing)
+19. [License](#license)
 
 ---
 
@@ -46,7 +45,7 @@ Optionally email every participant their certificate from your own mail account.
 
 Event organizers, teachers, and communities often need hundreds of personalized certificates. Doing that by hand in a design tool takes hours. CertForge turns it into four steps:
 
-1. **Template**: upload your finished PNG or JPG design, or start from a built-in one.
+1. **Template**: upload your finished PNG or JPG certificate design.
 2. **Attendees**: upload an Excel workbook and pick the name column (and an optional email column).
 3. **Place name**: drag the name onto the certificate, style it, and check real attendees.
 4. **Generate**: download everything as PDFs or images, or (admin only) email each participant.
@@ -57,8 +56,7 @@ There is **no account, no limit on batches, and no upload** for the free feature
 
 **For everyone (no sign-in)**
 
-- Upload **PNG or JPG** templates, or build from **five customizable built-in designs**
-- Edit built-in templates: title, event name, edition, date, location, two signatories, colors, logo, and signature images
+- Upload your own **PNG or JPG** certificate template, at its exact final size
 - Read **Excel `.xlsx`** workbooks, choose the sheet, the **name column**, and an optional **email column**
 - **Drag or use arrow keys** to place one name field directly on the real certificate
 - Four certificate typefaces with size, weight, color, alignment, and width controls
@@ -79,12 +77,9 @@ There is **no account, no limit on batches, and no upload** for the free feature
 
 ## How to use the website
 
-### 1. Choose the certificate foundation
+### 1. Upload your template
 
-Pick one of two tabs.
-
-- **Template library**: choose one of five designs, edit the text and colors, optionally add a logo and signature images, then press **Use this custom template**.
-- **Upload your design**: drop a PNG or JPG (at least 640 × 400 px, up to 20 MB). Use the final size you want, because every certificate exports at exactly the image size. Leave a clear horizontal space where the name will sit.
+Drop a PNG or JPG (at least 640 × 400 px, up to 20 MB). Use the final size you want, because every certificate exports at exactly the image size. Leave a clear horizontal space where the name will sit. You can replace the template at any time before generating.
 
 ### 2. Add participants
 
@@ -117,26 +112,12 @@ Drop your `.xlsx` file. CertForge picks the sheet, the name column, and the emai
 | Isha Reddy | isha@example.org | Design |
 | Maya Singh | maya@example.org | Programs |
 
-## Built-in templates
-
-All five are drawn on a canvas at 1600 × 1000 px with no external assets, and none carries third-party branding.
-
-| Template | Look |
-| --- | --- |
-| **Midnight Stage** | Dark stage with gold signals |
-| **Terracotta Orbit** | Bright orbital arcs on white |
-| **Blueprint Grid** | Architectural grid for technical awards |
-| **Contour Map** | Contour lines on deep green |
-| **Pixel Frame** | Tiled corners and a double frame |
-
-Every template supports custom text, three colors (primary, accent, ground), an optional logo, and optional left and right signature images (PNG, JPG, or WebP up to 3 MB each).
-
 ## Emailing certificates (admin only)
 
 Emailing is the only restricted feature, because it uses the site owner's mail account.
 
-1. Open **Generate** and choose **Email participants · admin**.
-2. Sign in with the admin name and password.
+1. Click **Admin login** in the top-right corner of the site and sign in with the admin name and password. (You can also sign in later, from **Generate → Email participants · admin**.)
+2. Finish the workflow up to **Generate**, then open **Email participants · admin**.
 3. Fill in the sender display name, optional reply-to, event name, date, subject, heading, and message. Use placeholders such as `Your {{event}} certificate, {{name}}`.
 4. Check the live preview, then press **Review and send**, and confirm.
 5. Watch each row move to **sent**. Retry any **failed** rows. Rows without a valid email are **skipped**.
@@ -276,7 +257,7 @@ aws amplifygen3 var set CERTFORGE_SES_REGION us-east-1 -e preview
 aws amplifygen3 deploy
 ```
 
-**e. Test it**: open the site, go to **Generate → Email participants · admin**, sign in, and send a test to an address SES allows.
+**e. Test it**: open the site, click **Admin login**, sign in, then go to **Generate → Email participants · admin** and send a test to an address SES allows.
 
 ### 7. Go to production
 
@@ -350,7 +331,6 @@ To report a vulnerability, open a private security advisory on GitHub instead of
 | --- | --- |
 | Template file | 20 MB, 25 megapixels, at least 640 × 400 px |
 | Excel workbook | 15 MB, 1,000 participants per batch |
-| Logo / signature images | 3 MB each |
 | Emailed PDF | 4 MB |
 | Emailed inline preview | 700 KB |
 | Email speed | about 1 per second |
@@ -377,11 +357,10 @@ Very large batches use a lot of browser memory. If the browser struggles, split 
 ```text
 .
 ├── src/
-│   ├── components/        Workflow screens, template editor, admin login, email panel
+│   ├── components/        Workflow screens, admin login, email panel
 │   ├── lib/
 │   │   ├── excel.ts       Workbook parsing, name/email mapping
 │   │   ├── certificate.ts Name fitting and canvas rendering
-│   │   ├── builtInTemplates.ts  The five built-in designs
 │   │   ├── generate.ts    PDF, PNG, and ZIP packaging
 │   │   ├── email.ts       Email assets and API client
 │   │   └── admin.ts       Admin session client
@@ -414,7 +393,7 @@ The project is strict TypeScript with no `any`. Tests cover Excel row pairing, f
 | Everyone says "Download only" | Choose the **Email column**, and check the addresses are valid |
 | Name looks too small or large | Adjust size and **maximum width**, then check the longest name |
 | Template rejected | Use PNG or JPG, at least 640 × 400 px, under 20 MB and 25 megapixels |
-| Email tab says "turned off" | Admin variables are missing. Finish [step 6](#6-set-up-email-optional-admin-only) and redeploy |
+| Admin login says email is "turned off" | Admin variables are missing. Finish [step 6](#6-set-up-email-optional-admin-only) and redeploy |
 | "SES rejected this email" | Verify the sender in SES. In the sandbox, verify each recipient too, or request production access |
 | Emails fail with "access denied" | The environment is not using the SES runtime role. Redo step 6b |
 | Admin sign-in fails | Rerun `npm run admin:setup`, upload the new file, and redeploy |
