@@ -11,7 +11,7 @@ Optionally email every participant their certificate from your own mail account.
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-21352a)
 ![Hosting](https://img.shields.io/badge/Hosting-AWS%20Amplify%20Gen%203-e0a526)
 
-[Live preview](https://preview-lpft--certforge.amplify.app) · [Quick start](#quick-start) · [How to use the website](#how-to-use-the-website) · [Deploy your own](#deploy-your-own-copy-on-aws-amplify) · [Short link ideas](#shorten-the-website-link)
+[Live site](https://certforge.amplify.app) · [Quick start](#quick-start) · [How to use the website](#how-to-use-the-website) · [Deploy your own](#deploy-your-own-copy-on-aws-amplify) · [Short link ideas](#shorten-the-website-link)
 
 </div>
 
@@ -283,7 +283,7 @@ Optional: connect a GitHub repo so pushes deploy automatically with `aws amplify
 
 ## Shorten the website link
 
-Amplify gives long default addresses, for example `https://preview-lpft--certforge.amplify.app`. Here are the options, best first.
+Amplify gives long default addresses, for example `https://preview-lpft--certforge.amplify.app` for a preview environment. Here are the options, best first.
 
 | Idea | Result | Cost | How |
 | --- | --- | --- | --- |
